@@ -34,5 +34,8 @@
   "V_ATTEMPT": "tentativo",
   "V_REACHABLE": "raggiungibile",
   "V_UNREACHABLE": "non raggiungibile",
-  "V_NEVER": "mai"
+  "V_NEVER": "mai",
+  "ROW_LASTDROP": "Ultima caduta rilevata",
+  "ROW_IGNORED": "Stop ignorati (azione utente)",
+  "ROW_STALLS": "Riavvii per audio bloccato"
 }

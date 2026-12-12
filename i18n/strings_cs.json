@@ -34,5 +34,8 @@
   "V_ATTEMPT": "pokus",
   "V_REACHABLE": "dosažitelná",
   "V_UNREACHABLE": "nedostupná",
-  "V_NEVER": "nikdy"
+  "V_NEVER": "nikdy",
+  "ROW_LASTDROP": "Poslední zjištěný výpadek",
+  "ROW_IGNORED": "Ignorovaná zastavení (akce uživatele)",
+  "ROW_STALLS": "Restarty při zamrzlém zvuku"
 }

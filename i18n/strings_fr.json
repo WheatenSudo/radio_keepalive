@@ -34,5 +34,8 @@
   "V_ATTEMPT": "tentative",
   "V_REACHABLE": "joignable",
   "V_UNREACHABLE": "injoignable",
-  "V_NEVER": "jamais"
+  "V_NEVER": "jamais",
+  "ROW_LASTDROP": "Dernière coupure détectée",
+  "ROW_IGNORED": "Arrêts ignorés (action utilisateur)",
+  "ROW_STALLS": "Redémarrages (son figé)"
 }

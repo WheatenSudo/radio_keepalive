@@ -70,10 +70,46 @@
           ]
         },
         {
+          "id": "status_lastdrop",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_LASTDROP",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_stalls",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_STALLS",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
           "id": "status_last",
           "element": "input",
           "type": "text",
           "label": "TRANSLATE.ROW_LAST",
+          "value": "",
+          "attributes": [
+            {
+              "readonly": "readonly"
+            }
+          ]
+        },
+        {
+          "id": "status_ignored",
+          "element": "input",
+          "type": "text",
+          "label": "TRANSLATE.ROW_IGNORED",
           "value": "",
           "attributes": [
             {

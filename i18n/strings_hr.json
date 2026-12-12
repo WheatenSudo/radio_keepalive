@@ -34,5 +34,8 @@
   "V_ATTEMPT": "pokušaj",
   "V_REACHABLE": "dostupna",
   "V_UNREACHABLE": "nedostupna",
-  "V_NEVER": "nikad"
+  "V_NEVER": "nikad",
+  "ROW_LASTDROP": "Zadnji otkriveni prekid",
+  "ROW_IGNORED": "Zanemarena zaustavljanja (radnja korisnika)",
+  "ROW_STALLS": "Ponovna pokretanja zbog zamrznutog zvuka"
 }

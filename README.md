@@ -81,7 +81,7 @@ Open the plugin's settings page. Every field has help text in your language.
 
 ### Live status block
 
-Shown at the top of the settings page (values are a snapshot from when the page was opened; press **Refresh** to update):
+Shown at the top of the settings page (values are a snapshot from when the page was opened; reload the page to update. The **Refresh** button also shows the key numbers as a notification):
 
 | Row | Meaning |
 |---|---|
@@ -89,10 +89,20 @@ Shown at the top of the settings page (values are a snapshot from when the page 
 | Network | Whether the probed server is reachable, with its hostname. |
 | Connected for | Minutes since the stream connected (appears a few seconds after playback starts). |
 | Estimated lag behind live | Accumulated time the audio was frozen since connecting. |
-| Drops detected / auto-resumed | Counters since Volumio started. |
+| Drops detected / auto-resumed | Every unexpected stop, and the number of recoveries that ended in stable playback. |
+| Last drop detected | Date and time of the last unexpected stop. |
+| Frozen-audio restarts | How many times the stall watchdog restarted a stream whose audio was frozen, and when the last one was. |
 | Last auto-resume | Date and time of the last successful automatic resume. |
+| Stops ignored (user action) | Stops that were deliberately not resumed because a stop/pause/clear command came shortly before. |
 
 A summary of the same values is also written as plain text under the section heading.
+
+Counters are saved and survive Volumio restarts. Every event (drop, resume, frozen-audio restart, ignored stop, giving up) is also appended with a timestamp to
+`/data/configuration/miscellanea/radio_keepalive/events.log` (last 300 lines are kept), which stays available even after the system journal has rotated:
+
+```bash
+cat /data/configuration/miscellanea/radio_keepalive/events.log
+```
 
 ## How it works
 
@@ -114,7 +124,7 @@ journalctl -u volumio -f | grep radio_keepalive
 Typical lines:
 
 ```
-[radio_keepalive] Monitoring started v1.0.8
+[radio_keepalive] Monitoring started v1.0.10
 [radio_keepalive] Drop detected: radio stopped unexpectedly (status: stop) - will resume "Station name"
 [radio_keepalive] Resume attempt 1: volumioPlay()
 [radio_keepalive] Radio playing stably again after 1 attempt(s)
@@ -165,6 +175,8 @@ radio_keepalive/
 | Plugin fails to load with `Cannot find module 'kew'` | Use v1.0.1 or later (falls back to Volumio core's modules). |
 | Status values stay empty | Confirm the version with `grep '"version"' /data/plugins/miscellanea/radio_keepalive/package.json`, then restart Volumio. |
 | Radio is resumed after I stopped it | Stop it from the Volumio UI/API/buttons, not via `mpc` or SSH. |
+| Counters look too low | Reload the browser page; the status is a snapshot. Compare with `journalctl -u volumio | grep radio_keepalive` (look for "Drop detected", "Dropped again" and "stopped by user action"). |
+| Need the history of past events | `cat /data/configuration/miscellanea/radio_keepalive/events.log` (the journal on Volumio is kept in RAM and rotates quickly). |
 | Radio never resumes | Look at the log for "Cannot reach ..." (server unreachable) or failed resume attempts. |
 
 ## Contributing

@@ -59,7 +59,7 @@ function ControllerRadioKeepalive(context) {
   this.configManager = context.configManager;
 
   this.config = new VConf();
-  this.stats = { drops: 0, resumes: 0, lastResumeAt: 0 };
+  this.stats = { drops: 0, resumes: 0, ignored: 0, stalls: 0, lastDropAt: 0, lastResumeAt: 0, lastStallAt: 0 };
   this.wrapped = {};
   this.timers = [];
   this.resetState();
@@ -99,6 +99,7 @@ ControllerRadioKeepalive.prototype.onVolumioStart = function () {
       try { this.config.save(); } catch (e) { /* autosave */ }
     }
   }
+  this.loadStats();
   return libQ.resolve();
 };
 
@@ -176,6 +177,42 @@ ControllerRadioKeepalive.prototype.getUIConfig = function () {
   return defer.promise;
 };
 
+/* ---------- Persistent counters and event history (survive restarts / journal rotation) ---------- */
+
+ControllerRadioKeepalive.prototype.dataDir = function () {
+  try {
+    return path.dirname(this.commandRouter.pluginManager.getConfigurationFile(this.context, 'config.json'));
+  } catch (e) { return null; }
+};
+
+ControllerRadioKeepalive.prototype.loadStats = function () {
+  var dir = this.dataDir();
+  if (!dir) return;
+  try {
+    var saved = JSON.parse(fs.readFileSync(path.join(dir, 'stats.json'), 'utf8'));
+    var stats = this.stats;
+    Object.keys(stats).forEach(function (k) {
+      if (typeof saved[k] === 'number') stats[k] = saved[k];
+    });
+  } catch (e) { /* first run or unreadable: start from zero */ }
+  try {   // keep the history file small
+    var file = path.join(dir, 'events.log');
+    var lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean);
+    if (lines.length > 300) fs.writeFileSync(file, lines.slice(-300).join('\n') + '\n');
+  } catch (e) { /* no history yet */ }
+};
+
+// type: drop | resumed | stall | ignored | gaveup. Appends to events.log and saves counters.
+ControllerRadioKeepalive.prototype.recordEvent = function (type, text) {
+  var dir = this.dataDir();
+  if (!dir) return;
+  try {
+    fs.appendFileSync(path.join(dir, 'events.log'),
+      new Date().toISOString() + '\t' + type + '\t' + text + '\n');
+    fs.writeFileSync(path.join(dir, 'stats.json'), JSON.stringify(this.stats));
+  } catch (e) { /* never let bookkeeping break playback */ }
+};
+
 ControllerRadioKeepalive.prototype.getStatus = function () {
   var self = this;
   var t = function (k) { return self.t(k); };
@@ -187,7 +224,8 @@ ControllerRadioKeepalive.prototype.getStatus = function () {
 
   if (!this.active) {
     return { status_state: dash, status_network: dash, status_connected: dash,
-             status_lag: dash, status_events: dash, status_last: dash };
+             status_lag: dash, status_events: dash, status_lastdrop: dash, status_stalls: dash,
+             status_last: dash, status_ignored: dash };
   }
 
   var state;
@@ -209,19 +247,35 @@ ControllerRadioKeepalive.prototype.getStatus = function () {
     status_connected: measuring ? Math.round((now - this.lagBase.since) / 60000) + ' min' : dash,
     status_lag: measuring ? Math.round(this.lagEstimate) + ' s' : dash,
     status_events: this.stats.drops + ' / ' + this.stats.resumes,
+    status_lastdrop: this.stats.lastDropAt ? new Date(this.stats.lastDropAt).toLocaleString() : t('V_NEVER'),
+    status_stalls: this.stats.stalls ? this.stats.stalls + ' (' + new Date(this.stats.lastStallAt).toLocaleString() + ')' : '0',
+    status_ignored: String(this.stats.ignored),
     status_last: this.stats.lastResumeAt ? new Date(this.stats.lastResumeAt).toLocaleString() : t('V_NEVER')
   };
 };
 
 // Re-sends the settings page so the status block shows current values.
 ControllerRadioKeepalive.prototype.refreshStatus = function () {
-  var self = this;
   var cr = this.commandRouter;
+  var self = this;
+  try {
+    var r = this.getStatus();
+    var msg = [
+      this.t('ROW_EVENTS') + ': ' + r.status_events,
+      this.t('ROW_LASTDROP') + ': ' + r.status_lastdrop,
+      this.t('ROW_STALLS') + ': ' + r.status_stalls,
+      this.t('ROW_LAST') + ': ' + r.status_last,
+      this.t('ROW_IGNORED') + ': ' + r.status_ignored
+    ].join(' | ');
+    cr.pushToastMessage('info', 'Radio Keepalive', msg);   // always works, even if the page can't be redrawn
+  } catch (e) {
+    this.log('Status toast failed: ' + e);
+  }
   try {
     return cr.getUIConfigOnPlugin('miscellanea', 'radio_keepalive', {})
       .then(function (config) { cr.broadcastMessage('pushUiConfig', config); });
   } catch (e) {
-    this.log('Status refresh failed: ' + e);
+    self.log('Status page refresh failed: ' + e);
     return libQ.resolve();
   }
 };
@@ -323,6 +377,7 @@ ControllerRadioKeepalive.prototype.markIntent = function (name) {
     if (!st || st.status !== 'play') return; // toggle to *start* playing isn't a stop
   }
   this.intentAt = now;
+  this.intentName = name;
   if (this.recovery) {
     this.log('User action (' + name + ') - cancelling auto-resume');
     this.recovery = null;
@@ -365,6 +420,7 @@ ControllerRadioKeepalive.prototype.tick = function () {
       this.log('Radio playing stably again after ' + this.recovery.attempts + ' attempt(s)');
       this.stats.resumes++;
       this.stats.lastResumeAt = now;
+      this.recordEvent('resumed', 'playing stably after ' + this.recovery.attempts + ' attempt(s)');
       this.recovery = null;
     }
   } else {
@@ -381,10 +437,15 @@ ControllerRadioKeepalive.prototype.tick = function () {
 
   if (wasPlayingRadio && !playing && now >= this.ignoreDropUntil) {
     if (now - this.intentAt < INTENT_WINDOW_MS) {
-      this.log('Radio stopped by user action - not resuming');
+      this.stats.ignored++;
+      this.recordEvent('ignored', 'stop treated as user action (' + (this.intentName || '?') + ')');
+      this.log('Radio stopped by user action (' + (this.intentName || '?') + ') - not resuming');
       this.recovery = null;
       this.lastRadio = null;
     } else {
+      this.stats.drops++;
+      this.stats.lastDropAt = now;
+      this.recordEvent('drop', 'radio stopped unexpectedly (status: ' + state.status + ')');
       this.startRecovery('radio stopped unexpectedly (status: ' + state.status + ')');
     }
   }
@@ -398,8 +459,9 @@ ControllerRadioKeepalive.prototype.startRecovery = function (reason) {
   if (!this.lastRadio) return;
   if (!this.recovery) {
     this.recovery = { attempts: 0, nextAt: Date.now() + 2000, since: Date.now() };
-    this.stats.drops++;
     this.log('Drop detected: ' + reason + ' - will resume "' + this.lastRadio.title + '"');
+  } else {
+    this.log('Dropped again during recovery: ' + reason);
   }
 };
 
@@ -414,6 +476,7 @@ ControllerRadioKeepalive.prototype.runRecovery = function (now, state) {
   r.attempts++;
   if (max > 0 && r.attempts > max) {
     this.log('Giving up after ' + max + ' attempts');
+    this.recordEvent('gaveup', 'gave up after ' + max + ' attempts');
     this.commandRouter.pushToastMessage('warning', 'Radio Keepalive', this.t('TOAST_GAVE_UP'));
     this.recovery = null;
     return;
@@ -427,7 +490,7 @@ ControllerRadioKeepalive.prototype.runRecovery = function (now, state) {
 ControllerRadioKeepalive.prototype.resume = function (attempt) {
   var self = this;
   var cr = this.commandRouter;
-  this.ignoreIntentUntil = Date.now() + 3000;   // core may call stop internally
+  this.ignoreIntentUntil = Date.now() + 4000;   // core may call stop/clear internally right after our call
   this.log('Resume attempt ' + attempt + ': ' +
     (attempt === 1 ? 'volumioPlay()' : 'replaceAndPlay(' + this.lastRadio.uri + ')'));
   try {
@@ -579,6 +642,9 @@ ControllerRadioKeepalive.prototype.checkMpd = function () {
     if (self.cfg('stall_watchdog') && self.online && self.lastRadio &&
         now - self.mpdChangedAt > self.cfg('stall_seconds') * 1000) {
       self.log('Audio frozen for ' + self.cfg('stall_seconds') + 's - restarting stream');
+      self.stats.stalls++;
+      self.stats.lastStallAt = now;
+      self.recordEvent('stall', 'audio frozen for ' + self.cfg('stall_seconds') + 's, stream restarted');
       self.mpdChangedAt = now;
       self.ignoreDropUntil = now + 8000;   // the stop/play we cause is not a "drop"
       self.lagBase = null;

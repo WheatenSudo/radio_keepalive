@@ -34,5 +34,8 @@
   "V_ATTEMPT": "próba",
   "V_REACHABLE": "osiągalna",
   "V_UNREACHABLE": "nieosiągalna",
-  "V_NEVER": "nigdy"
+  "V_NEVER": "nigdy",
+  "ROW_LASTDROP": "Ostatnie wykryte zerwanie",
+  "ROW_IGNORED": "Zignorowane zatrzymania (działanie użytkownika)",
+  "ROW_STALLS": "Restarty przy zawieszonym dźwięku"
 }

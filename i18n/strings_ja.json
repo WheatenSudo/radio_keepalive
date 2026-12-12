@@ -34,5 +34,8 @@
   "V_ATTEMPT": "試行",
   "V_REACHABLE": "到達可能",
   "V_UNREACHABLE": "到達不可",
-  "V_NEVER": "なし"
+  "V_NEVER": "なし",
+  "ROW_LASTDROP": "最後に検出した切断",
+  "ROW_IGNORED": "無視した停止（ユーザー操作）",
+  "ROW_STALLS": "音声フリーズによる再起動"
 }

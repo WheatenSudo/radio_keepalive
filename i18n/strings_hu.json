@@ -34,5 +34,8 @@
   "V_ATTEMPT": "kísérlet",
   "V_REACHABLE": "elérhető",
   "V_UNREACHABLE": "nem elérhető",
-  "V_NEVER": "soha"
+  "V_NEVER": "soha",
+  "ROW_LASTDROP": "Utolsó észlelt megszakadás",
+  "ROW_IGNORED": "Figyelmen kívül hagyott leállítások (felhasználói művelet)",
+  "ROW_STALLS": "Újraindítások lefagyott hang miatt"
 }

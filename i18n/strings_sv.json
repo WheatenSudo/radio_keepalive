@@ -34,5 +34,8 @@
   "V_ATTEMPT": "försök",
   "V_REACHABLE": "nåbart",
   "V_UNREACHABLE": "onåbart",
-  "V_NEVER": "aldrig"
+  "V_NEVER": "aldrig",
+  "ROW_LASTDROP": "Senaste upptäckta avbrott",
+  "ROW_IGNORED": "Ignorerade stopp (användaråtgärd)",
+  "ROW_STALLS": "Omstarter vid fruset ljud"
 }

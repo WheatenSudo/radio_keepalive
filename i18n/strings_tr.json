@@ -34,5 +34,8 @@
   "V_ATTEMPT": "deneme",
   "V_REACHABLE": "erişilebilir",
   "V_UNREACHABLE": "erişilemez",
-  "V_NEVER": "hiç"
+  "V_NEVER": "hiç",
+  "ROW_LASTDROP": "Son algılanan kopma",
+  "ROW_IGNORED": "Yok sayılan durdurmalar (kullanıcı eylemi)",
+  "ROW_STALLS": "Donmuş ses nedeniyle yeniden başlatma"
 }

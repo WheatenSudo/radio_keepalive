@@ -1,6 +1,6 @@
 {
   "name": "radio_keepalive",
-  "version": "1.0.8",
+  "version": "1.0.10",
   "description": "Automatically resumes web radio after a network drop.",
   "main": "index.js",
   "scripts": {
@@ -22,7 +22,7 @@
     "icon": "fa-signal",
     "boot_priority": 10,
     "details": "Detects internet drops and automatically restarts web radio playback once the connection is back.",
-    "changelog": "1.0.8 - Status also shown as plain text in the section header, version in log; 1.0.7 - Live status block on the settings page; 1.0.6 - Removed lag resync/scheduled reconnect (kept passive lag log); 1.0.5 - Lag estimate, resync to live, scheduled reconnect; 1.0.4 - Translations (20 languages); 1.0.3 - Help text for every setting; 1.0.2 - Probe the radio stream server by default; 1.0.1 - Fix module loading; 1.0.0 - Initial release"
+    "changelog": "1.0.10 - Count frozen-audio restarts, persistent counters and event history; 1.0.9 - Accurate drop counting, last-drop and ignored-stop rows, Refresh shows numbers; 1.0.8 - Status also shown as plain text in the section header, version in log; 1.0.7 - Live status block on the settings page; 1.0.6 - Removed lag resync/scheduled reconnect (kept passive lag log); 1.0.5 - Lag estimate, resync to live, scheduled reconnect; 1.0.4 - Translations (20 languages); 1.0.3 - Help text for every setting; 1.0.2 - Probe the radio stream server by default; 1.0.1 - Fix module loading; 1.0.0 - Initial release"
   },
   "dependencies": {
     "kew": "^0.7.0",

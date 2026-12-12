@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.10] - 2026-12-12
+### Added
+- Restarts triggered by the stall watchdog (frozen audio while Volumio still says "playing") are now counted and
+  shown in a new status row "Frozen-audio restarts", and included in the Refresh notification. Previously they were
+  only written to the log, so they never appeared on the status page.
+- Counters now persist across Volumio restarts (`stats.json`).
+- Persistent event history with timestamps (`events.log`, last 300 lines) in the plugin's configuration folder,
+  independent of the system journal, which rotates quickly on Volumio.
+
+## [1.0.9] - 2026-12-12
+### Fixed
+- Drop counter undercounted: a station that dropped again while a recovery was still running (or within 15 s of a
+  resume) was never counted. Every unexpected stop is now counted.
+### Added
+- Status rows "Last drop detected" and "Stops ignored (user action)", so a stop that was deliberately not resumed
+  is visible.
+- The **Refresh** button now always shows the current numbers as a notification, even if the page itself cannot be
+  redrawn by the Volumio UI.
+- The log now names the command that made a stop count as a user action, and logs repeated drops during a recovery.
+
 ## [1.0.8] - 2026-12-11
 ### Added
 - Status summary as plain text under the "Live Status" heading, as a fallback when the UI does not render values

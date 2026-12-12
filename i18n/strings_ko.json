@@ -34,5 +34,8 @@
   "V_ATTEMPT": "시도",
   "V_REACHABLE": "연결 가능",
   "V_UNREACHABLE": "연결 불가",
-  "V_NEVER": "없음"
+  "V_NEVER": "없음",
+  "ROW_LASTDROP": "마지막 감지된 끊김",
+  "ROW_IGNORED": "무시된 정지(사용자 동작)",
+  "ROW_STALLS": "소리 정지로 인한 재시작"
 }

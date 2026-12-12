@@ -34,5 +34,8 @@
   "V_ATTEMPT": "poging",
   "V_REACHABLE": "bereikbaar",
   "V_UNREACHABLE": "onbereikbaar",
-  "V_NEVER": "nooit"
+  "V_NEVER": "nooit",
+  "ROW_LASTDROP": "Laatste onderbreking gedetecteerd",
+  "ROW_IGNORED": "Genegeerde stops (gebruikersactie)",
+  "ROW_STALLS": "Herstarts bij vastgelopen geluid"
 }

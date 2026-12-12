@@ -34,5 +34,8 @@
   "V_ATTEMPT": "Versuch",
   "V_REACHABLE": "erreichbar",
   "V_UNREACHABLE": "nicht erreichbar",
-  "V_NEVER": "nie"
+  "V_NEVER": "nie",
+  "ROW_LASTDROP": "Letzter erkannter Ausfall",
+  "ROW_IGNORED": "Ignorierte Stopps (Benutzeraktion)",
+  "ROW_STALLS": "Neustarts bei eingefrorenem Audio"
 }

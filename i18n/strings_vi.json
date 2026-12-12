@@ -34,5 +34,8 @@
   "V_ATTEMPT": "lần thử",
   "V_REACHABLE": "truy cập được",
   "V_UNREACHABLE": "không truy cập được",
-  "V_NEVER": "chưa bao giờ"
+  "V_NEVER": "chưa bao giờ",
+  "ROW_LASTDROP": "Lần ngắt gần nhất được phát hiện",
+  "ROW_IGNORED": "Lần dừng bị bỏ qua (do người dùng)",
+  "ROW_STALLS": "Số lần khởi động lại do âm thanh đứng"
 }

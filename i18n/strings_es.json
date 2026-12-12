@@ -34,5 +34,8 @@
   "V_ATTEMPT": "intento",
   "V_REACHABLE": "accesible",
   "V_UNREACHABLE": "inaccesible",
-  "V_NEVER": "nunca"
+  "V_NEVER": "nunca",
+  "ROW_LASTDROP": "Última caída detectada",
+  "ROW_IGNORED": "Paradas ignoradas (acción del usuario)",
+  "ROW_STALLS": "Reinicios por audio congelado"
 }

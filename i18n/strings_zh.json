@@ -34,5 +34,8 @@
   "V_ATTEMPT": "尝试",
   "V_REACHABLE": "可达",
   "V_UNREACHABLE": "不可达",
-  "V_NEVER": "从未"
+  "V_NEVER": "从未",
+  "ROW_LASTDROP": "上次检测到的中断",
+  "ROW_IGNORED": "已忽略的停止（用户操作）",
+  "ROW_STALLS": "因声音冻结而重启"
 }

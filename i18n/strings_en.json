@@ -34,5 +34,8 @@
   "V_ATTEMPT": "attempt",
   "V_REACHABLE": "reachable",
   "V_UNREACHABLE": "unreachable",
-  "V_NEVER": "never"
+  "V_NEVER": "never",
+  "ROW_LASTDROP": "Last drop detected",
+  "ROW_IGNORED": "Stops ignored (user action)",
+  "ROW_STALLS": "Frozen-audio restarts"
 }
